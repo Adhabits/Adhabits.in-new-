@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- pixel-v3 -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
 <meta name="theme-color" content="#000000" />
@@ -378,7 +379,7 @@ footer{border-top:1px solid var(--line);padding:52px 0 40px;background:rgba(0,0,
   (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   fbq('set','autoConfig',false,'1609093500184090');
   fbq('init','1609093500184090');
-  fbq('trackSingle','1609093500184090','PageView');
+  fbq('track','PageView');
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1609093500184090&ev=PageView&noscript=1"/></noscript>
 <noscript><style>.rv{opacity:1!important;transform:none!important;filter:none!important}.ln>span{transform:none!important}.w{opacity:1!important}.pre{display:none}</style></noscript>
@@ -934,9 +935,10 @@ if(leadForm&&sendBtn){
     // Unique eventIDs per submit; double-click is already blocked by sendBtn.disabled. try/catch so WhatsApp always opens.
     try{
       if(typeof fbq==='function'){
-        fbq('trackSingle','1609093500184090','Lead',{content_name:'AdHabits Landing Page',content_category:platform},{eventID:eventId+'_lead'});
-        fbq('trackSingle','1609093500184090','Contact',{content_name:'WhatsApp',content_category:platform},{eventID:eventId+'_contact'});
-      }
+        fbq('track','Lead',{content_name:'AdHabits Landing Page',content_category:platform},{eventID:eventId+'_lead'});
+        fbq('track','Contact',{content_name:'WhatsApp',content_category:platform},{eventID:eventId+'_contact'});
+        console.log('[AdHabits pixel v3] Lead + Contact fired',eventId);
+      }else{console.warn('[AdHabits pixel v3] fbq not available (adblock?)')}
       if(window.gtag){gtag('event','generate_lead',{event_label:platform})}
     }catch(_){}
 
