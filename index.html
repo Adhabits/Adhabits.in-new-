@@ -927,16 +927,18 @@ if(leadForm&&sendBtn){
 
     /* send to Google Sheet: fetch (keepalive) first, beacon only as fallback -> never double-saves */
     let sent=false;
-    try{fetch(SCRIPT_URL,{method:'POST',body:payload,mode:'no-cors',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}});sent=true}catch(_){}
+    try{fetch(SCRIPT_URL,{method:'POST',body:payload,mode:'no-cors',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}}).catch(()=>{});sent=true}catch(_){}
     if(!sent){try{if(navigator.sendBeacon)navigator.sendBeacon(SCRIPT_URL,new Blob([payload.toString()],{type:'application/x-www-form-urlencoded'}))}catch(_){}}
 
-    // Fire Contact + Lead exactly once per visitor, right when they're sent to WhatsApp.
-    if(!leadEventAlreadyFired()&&typeof fbq==='function'){
-      markLeadEventFired();
-      fbq('trackSingle','1609093500184090','Contact',{content_category:platform},{eventID:eventId});
-      fbq('trackSingle','1609093500184090','Lead',{content_category:platform},{eventID:eventId+'_lead'});
-      if(window.gtag){try{gtag('event','generate_lead',{event_label:platform})}catch(_){}}
-    }
+    // Pixel: Lead + Contact fire on EVERY valid form submit (right when user is sent to WhatsApp).
+    // Unique eventIDs per submit; double-click is already blocked by sendBtn.disabled. try/catch so WhatsApp always opens.
+    try{
+      if(typeof fbq==='function'){
+        fbq('trackSingle','1609093500184090','Lead',{content_name:'AdHabits Landing Page',content_category:platform},{eventID:eventId+'_lead'});
+        fbq('trackSingle','1609093500184090','Contact',{content_name:'WhatsApp',content_category:platform},{eventID:eventId+'_contact'});
+      }
+      if(window.gtag){gtag('event','generate_lead',{event_label:platform})}
+    }catch(_){}
 
     const WHATSAPP_TO="919743140915";
     const msg=`Hello Rahman sir,\n\nI am interested in your ad service. My details:\n\n📋 *Platform:* ${platform}\n👤 *Name:* ${name}\n📱 *Phone:* ${phone}\n\nPlease share me details and next steps.`;
