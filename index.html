@@ -810,7 +810,7 @@ if(leadForm&&sendBtn){
     const originalBtnText=sendBtn.textContent;
     sendBtn.disabled=true;sendBtn.textContent='Processing...';
 
-    const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxNzJILVvCdXVdCy8L0_AgSQbJJ39a3eVdm1gDXRj_fk4xP_ueqHNOTiS74sPxZL0bq/exec";
+    const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwFL-8y8hHMVEcjDa8Ev3KG8lE4-5wB7NpOC4slwIThKq8sEj6bm6YrsDbPQxbh6tJz/exec";
     const payload=new URLSearchParams({name,phone,platform,plan:'AdHabits Landing Page',timestamp:new Date().toISOString()});
 
     try{
