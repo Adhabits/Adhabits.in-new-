@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-<!-- pixel-v4 -->
+<!-- pixel-v5 -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
 <meta name="theme-color" content="#000000" />
@@ -380,6 +380,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+fbq('set','autoConfig',false,'1609093500184090');
 fbq('init', '1609093500184090');
 fbq('track', 'PageView');
 </script>
@@ -909,7 +910,7 @@ function setBad(id,bad){document.getElementById(id).closest('.f').classList.togg
 if(leadForm&&sendBtn){
   leadForm.addEventListener('submit',async function(e){
     e.preventDefault();
-    if(sendBtn.disabled)return;
+    if(sendBtn.disabled||window.__adhSending)return;
 
     const platform=$('#platform').value.trim();
     const name=$('#name').value.trim();
@@ -918,7 +919,7 @@ if(leadForm&&sendBtn){
     if(!ok)return;
 
     const originalBtnText=sendBtn.textContent;
-    sendBtn.disabled=true;sendBtn.textContent='Processing...';
+    window.__adhSending=true;sendBtn.disabled=true;sendBtn.textContent='Processing...';
 
     const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzO-Cblkf27L0mBnDDfljrS0QjgLngy02Pf7A4ZpOcbfpUf2ZWfV4r7xJRszYeGXI3Q/exec";
     const ck=n=>{const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):''};
@@ -935,12 +936,14 @@ if(leadForm&&sendBtn){
 
     // Pixel: Lead + Contact fire on EVERY valid form submit (right when user is sent to WhatsApp).
     // Unique eventIDs per submit; double-click is already blocked by sendBtn.disabled. try/catch so WhatsApp always opens.
+    // Pixel: Lead + Contact, EXACTLY ONE time each per submit (guarded by event id).
     try{
+      window.__adhFired=window.__adhFired||{};
+      const fireOnce=(ev,params,id)=>{if(window.__adhFired[id])return;window.__adhFired[id]=1;fbq('track',ev,params,{eventID:id})};
       if(typeof fbq==='function'){
-        fbq('track','Lead',{content_name:'AdHabits Landing Page',content_category:platform},{eventID:eventId+'_lead'});
-        fbq('track','Contact',{content_name:'WhatsApp',content_category:platform},{eventID:eventId+'_contact'});
-        console.log('[AdHabits pixel v4] Lead + Contact fired',eventId);
-      }else{console.warn('[AdHabits pixel v4] fbq not available (adblock?)')}
+        fireOnce('Lead',{content_name:'AdHabits Landing Page',content_category:platform},eventId+'_lead');
+        fireOnce('Contact',{content_name:'WhatsApp',content_category:platform},eventId+'_contact');
+      }
       if(window.gtag){gtag('event','generate_lead',{event_label:platform})}
     }catch(_){}
 
@@ -949,7 +952,7 @@ if(leadForm&&sendBtn){
     window.open(`https://wa.me/${WHATSAPP_TO}?text=${encodeURIComponent(msg)}`,'_blank');
 
     setTimeout(()=>{
-      sendBtn.disabled=false;sendBtn.textContent=originalBtnText;
+      window.__adhSending=false;sendBtn.disabled=false;sendBtn.textContent=originalBtnText;
       leadForm.reset();closeAll();
     },1200);
   });
