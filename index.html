@@ -380,11 +380,14 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('set','autoConfig',false,'1609093500184090');
+fbq('set', 'autoConfig', false, '1609093500184090'); /* button clicks auto-track OFF */
 fbq('init', '1609093500184090');
 fbq('track', 'PageView');
 </script>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1609093500184090&ev=PageView&noscript=1"/></noscript>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1609093500184090&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 <noscript><style>.rv{opacity:1!important;transform:none!important;filter:none!important}.ln>span{transform:none!important}.w{opacity:1!important}.pre{display:none}</style></noscript>
 </head>
 <body>
@@ -736,7 +739,7 @@ const track=$('#track');
   let warmed=false;const warm=()=>{if(warmed)return;warmed=true;['https://www.youtube.com','https://www.youtube-nocookie.com','https://i.ytimg.com','https://googleads.g.doubleclick.net','https://static.doubleclick.net'].forEach(h=>{const l=document.createElement('link');l.rel='preconnect';l.href=h;document.head.appendChild(l)})};
   v.addEventListener('pointerenter',warm,{once:true});v.addEventListener('touchstart',warm,{once:true,passive:true});
   if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:2500});else setTimeout(warm,1800);
-  let started=false;const go=()=>{if(started)return;started=true;if(typeof fbq==='function')fbq('trackCustom','VideoPlay',{video_id:id});play()};
+  let started=false;const go=()=>{if(started)return;started=true;play()};
   v.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;go()});
   v.onclick=go;v.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
 })();
@@ -893,7 +896,7 @@ $$('.q button').forEach(b=>b.onclick=()=>{const q=b.parentElement,was=q.classLis
 
 /* ================= modals ================= */
 const bd=$('#bd'),leadModal=$('#lead-modal'),pm=$('#pm');
-function openLead(){try{if(typeof fbq==='function')fbq('trackCustom','FormOpen')}catch(_){}bd.classList.add('show');leadModal.classList.add('show');document.body.style.overflow='hidden'}
+function openLead(){bd.classList.add('show');leadModal.classList.add('show');document.body.style.overflow='hidden'}
 function closeAll(){bd.classList.remove('show');leadModal.classList.remove('show');pm.classList.remove('show');document.body.style.overflow='';closeLB()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-open-modal]');if(t){e.preventDefault();openLead()}});
 $$('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
@@ -934,15 +937,12 @@ if(leadForm&&sendBtn){
     try{fetch(SCRIPT_URL,{method:'POST',body:payload,mode:'no-cors',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}}).catch(()=>{});sent=true}catch(_){}
     if(!sent){try{if(navigator.sendBeacon)navigator.sendBeacon(SCRIPT_URL,new Blob([payload.toString()],{type:'application/x-www-form-urlencoded'}))}catch(_){}}
 
-    // Pixel: Lead + Contact fire on EVERY valid form submit (right when user is sent to WhatsApp).
-    // Unique eventIDs per submit; double-click is already blocked by sendBtn.disabled. try/catch so WhatsApp always opens.
-    // Pixel: Lead + Contact, EXACTLY ONE time each per submit (guarded by event id).
+    // Pixel: sirf EK event -> 'Lead', sirf final "Send on WhatsApp" submit par.
+    // Same browser session me dobara submit ho to Lead dobara track nahi hoga (no double tracking).
     try{
-      window.__adhFired=window.__adhFired||{};
-      const fireOnce=(ev,params,id)=>{if(window.__adhFired[id])return;window.__adhFired[id]=1;fbq('track',ev,params,{eventID:id})};
-      if(typeof fbq==='function'){
-        fireOnce('Lead',{content_name:'AdHabits Landing Page',content_category:platform},eventId+'_lead');
-        fireOnce('Contact',{content_name:'WhatsApp',content_category:platform},eventId+'_contact');
+      if(typeof fbq==='function'&&!leadEventAlreadyFired()){
+        markLeadEventFired();
+        fbq('track','Lead',{content_name:'AdHabits Landing Page',content_category:platform},{eventID:eventId});
       }
       if(window.gtag){gtag('event','generate_lead',{event_label:platform})}
     }catch(_){}
